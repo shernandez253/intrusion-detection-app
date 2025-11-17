@@ -5,17 +5,21 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 
 
-# 
+# XGBoost Confusion Matrix
 def display_confusion_matrix(y_test, y_predict):
     # Create a heatmap visualization of the confusion matrix
     cm = confusion_matrix(y_test, y_predict)
-    plt.figure(figsize=(7, 6))
+
+    fig, ax = plt.subplots(figsize=(7, 6))
+    # plt.figure(figsize=(7, 6))
+
     sns.heatmap(
         cm, annot=True,
         fmt='d',
         cmap='viridis',
         xticklabels=['Normal (0)', 'Attack (1)'],
-        yticklabels=['Normal (0)', 'Attack (1)']
+        yticklabels=['Normal (0)', 'Attack (1)'],
+        ax=ax
     )
 
     #  Label axes and add a descriptive title
@@ -27,8 +31,8 @@ def display_confusion_matrix(y_test, y_predict):
         fontsize=16
     )
 
-    # Display the heatmap
-    plt.show()
+    # Disabled plt.show(); Streamlit will render firgures in web app
+    return fig # Return current figure
 
 # 
 def display_bar_plot(metrics_results):
@@ -51,19 +55,24 @@ def display_bar_plot(metrics_results):
     ax.set_title('Supervised Mahine Model Classification Results')
 
     # Disabled plt.show(); Streamlit will render firgures in web app
-
-    return plt.gcf() # Return current figure
+    return fig # Return current figure
     
 
-# 
+# Roc Curve
 def display_roc_curve(xgb_classifier, X_test, y_test):
-    RocCurveDisplay.from_estimator(xgb_classifier, X_test, y_test)
-    plt.title('ROC Curve — Model Comparison')
-    plt.show()
+    fig, ax = plt.subplots()
+    RocCurveDisplay.from_estimator(xgb_classifier, X_test, y_test, ax=ax)
+    ax.set_title('ROC Curve — Model Comparison')
+
+    # Disabled plt.show(); Streamlit will render firgures in web app
+    return fig # Return current figure
 
 
-# 
+# Precision - Recall
 def display_precision_recall(xgb_classifier, X_test, y_test):
-    PrecisionRecallDisplay.from_estimator(xgb_classifier, X_test, y_test)
-    plt.title('Precision-Recall Curve — Intrusion Detection')
-    plt.show()
+    fig, ax = plt.subplots()
+    PrecisionRecallDisplay.from_estimator(xgb_classifier, X_test, y_test, ax=ax)
+    ax.set_title('Precision-Recall Curve — Intrusion Detection')
+
+    # Disabled plt.show(); Streamlit will render firgures in web app
+    return fig # Return current figure

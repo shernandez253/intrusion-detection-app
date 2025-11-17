@@ -46,6 +46,22 @@ xgb_classifier, y_predict = train_and_evaluate_xgb_model(X_train, y_train, X_tes
 # Train the XGBoost classifier and get predicted labels
 metrics_results = evaluate_model(y_test, xgb_classifier.predict(X_test))
 
-st.header("Result bar plot")
-fig = display_bar_plot(metrics_results)
-st.pyplot(fig)
+# XGBoost Confusion Matrix
+st.header("Confusion Matrix")
+confusion_matrix_fig = display_confusion_matrix(y_test, y_predict)
+st.pyplot(confusion_matrix_fig)
+
+# XGBoost Bar Plot
+st.header("Result Bar Plot")
+bar_plot_metrics_fig = display_bar_plot(metrics_results)
+st.pyplot(bar_plot_metrics_fig)
+
+# XGBoost Roc Curve
+st.header("Roc Curve")
+roc_fig = display_roc_curve(xgb_classifier, X_test, y_test)
+st.pyplot(roc_fig)
+
+# XGBoost Precision - Recall
+st.header("Precision - Recall")
+prec_rec_fig = display_precision_recall(xgb_classifier, X_test, y_test)
+st.pyplot(prec_rec_fig)
