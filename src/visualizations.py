@@ -34,7 +34,7 @@ def display_confusion_matrix(y_test, y_predict):
     # Disabled plt.show(); Streamlit will render firgures in web app
     return fig # Return current figure
 
-# 
+# Bar Plot
 def display_bar_plot(metrics_results):
     # Create bar plot to visualize key performance metrics
     fig, ax = plt.subplots()

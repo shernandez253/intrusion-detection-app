@@ -14,7 +14,7 @@ from src.visualizations import (
     display_precision_recall
 )
 from src.dataset_analysis import display_dataset_distribution, plot_correlation_heatmap
-from src.model_evaluation import display_cross_validation_results, evaluate_model
+from src.model_evaluation import get_cross_validation_results, evaluate_model
 from src.model_training import train_and_evaluate_xgb_model, save_model_outputs
 
 
@@ -45,6 +45,29 @@ xgb_classifier, y_predict = train_and_evaluate_xgb_model(X_train, y_train, X_tes
 
 # Train the XGBoost classifier and get predicted labels
 metrics_results = evaluate_model(y_test, xgb_classifier.predict(X_test))
+
+# Dataset Analysis
+# Dataset distribution
+st.header("Dataset Distribution")
+ds_distribution_fig = display_dataset_distribution(y)
+st.pyplot(ds_distribution_fig)
+
+# Dataset Correlation Heatmap
+st.header("Correlation Heatmap")
+corr_heat_fig = plot_correlation_heatmap(intrusion_df)
+st.pyplot(corr_heat_fig)
+
+# Cross Validation Results
+st.header("Cross Validation Results")
+results = get_cross_validation_results(xgb_classifier, X_train, y_train)
+
+st.subheader("Recall Scores")
+st.write(results["recall_scores"])
+st.write("Average Recall:", results["avg_recall"])
+
+st.subheader("F1 Scores")
+st.write(results["f1_scores"])
+st.write("Average F1:", results["avg_f1"])
 
 # XGBoost Confusion Matrix
 st.header("Confusion Matrix")
