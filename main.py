@@ -4,9 +4,9 @@ from src.data_preprocessing import (
     split_features_labels, 
     encode_features, 
     standardize_features,
-    train_test_split
+    split_training_testing_sets
 )
-from src.model_evaluation import evaluate_model
+from src.model_evaluation import evaluate_model, display_cross_validation_results
 from src.model_training import train_and_evaluate_xgb_model, save_model_outputs
 from src.visualizations import (
     display_confusion_matrix, 
@@ -19,20 +19,28 @@ from src.visualizations import (
 # Load dataset
 intrusion_df = load_dataset('data/cybersecurity_intrusion_data.csv')
 
+# Seperate features and target labels
 X, y = split_features_labels(intrusion_df)
 
-display_dataset_distribution(y)
-plot_correlation_heatmap(intrusion_df)
-
+## Encode categorical features
 X_encoded, ct = encode_features(X)
 
 # Split training set (80%) and test set (20%)
-X_train, X_test, y_train, y_test = train_test_split(X_encoded, y)
+test_size = 0.2
+random_state = 1
+X_train, X_test, y_train, y_test = split_training_testing_sets(X_encoded, y, test_size, random_state)
 
+# Train the XGBoost classifier and get predicted labels
 xgb_classifier, y_predict = train_and_evaluate_xgb_model(X_train, y_train, X_test)
+
+# Train the XGBoost classifier and get predicted labels
 metrics_results = evaluate_model(y_test, xgb_classifier.predict(X_test))
 
-display_confusion_matrix(y_test, y_predict)
-display_bar_plot(metrics_results)
-display_roc_curve(xgb_classifier, X_test, y_test)
-display_precision_recall(xgb_classifier, X_test, y_test)
+## Disabled; Streamlit will render figures in web app
+# display_cross_validation_results(xgb_classifier, X_train, y_train)
+# display_dataset_distribution(y)
+# plot_correlation_heatmap(intrusion_df)
+# display_confusion_matrix(y_test, y_predict)
+# display_bar_plot(metrics_results)
+# display_roc_curve(xgb_classifier, X_test, y_test)
+# display_precision_recall(xgb_classifier, X_test, y_test)

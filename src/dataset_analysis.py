@@ -3,8 +3,8 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 
 
+# Plot the distribution of netowrk activity classes (Normal vs. Attack)
 def display_dataset_distribution(y):
-    # Plot the distribution of netowrk activity classes (Normal vs. Attack)
     sns.countplot(x=y)
     plt.title(
         'Distribution of Network Activity',

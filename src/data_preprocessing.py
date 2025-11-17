@@ -34,6 +34,7 @@ def standardize_features(X_train, X_test, num_col_indices=[11, 12, 13, 15]):
     X_test[:, num_col_indices] = sc.transform(X_test[:, num_col_indices])
     return X_train, X_test, sc
 
-def split_train_test(X, y, test_size=0.2, random_state=1):
-    return train_test_split(X, y, test_size, random_state)
+# Splits the dataset into training and test sets
+def split_training_testing_sets(X_encoded, y, test_size=0.2, random_state=1):
+    return train_test_split(X_encoded, y, test_size=test_size, random_state=random_state)
     

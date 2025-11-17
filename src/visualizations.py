@@ -50,7 +50,10 @@ def display_bar_plot(metrics_results):
     ax.set_ylabel('Model Metrics')
     ax.set_title('Supervised Mahine Model Classification Results')
 
-    plt.show()
+    # Disabled plt.show(); Streamlit will render firgures in web app
+
+    return plt.gcf() # Return current figure
+    
 
 # 
 def display_roc_curve(xgb_classifier, X_test, y_test):
