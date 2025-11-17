@@ -24,5 +24,6 @@ def train_and_evaluate_xgb_model(X_train, y_train, X_test):
     return xgb_classifier, y_predict
 
 # 
-def save_model_outputs(xgb_classifier, path):
-    joblib.dump(xgb_classifier, path)
+def save_model_outputs(xgb_classifier, scaler, model_path, scaler_path):
+    joblib.dump(xgb_classifier, model_path)
+    joblib.dump(scaler, scaler_path)

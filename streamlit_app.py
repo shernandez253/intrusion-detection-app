@@ -40,6 +40,10 @@ test_size = 0.2
 random_state = 1
 X_train, X_test, y_train, y_test = split_training_testing_sets(X_encoded, y, test_size, random_state)
 
+# Standardize numerical columns
+num_col_indices = [11, 12, 13, 15]
+X_train, X_test, scaler = standardize_features(X_train, X_test, num_col_indices)
+
 # Train the XGBoost classifier and get predicted labels
 xgb_classifier, y_predict = train_and_evaluate_xgb_model(X_train, y_train, X_test)
 
