@@ -1,9 +1,27 @@
-from xgboost import XGBClassifier
+# -------------------------------
+# Imports
+# -------------------------------
 import joblib
+from xgboost import XGBClassifier
 
 
-# Final XGBoost classifier with tuned hyperparameters
+
+# -------------------------------
+# Train and Evaluate XGBoost Model
+# -------------------------------
 def train_and_evaluate_xgb_model(X_train, y_train, X_test):
+    """
+    Train an XGBoost classifier with tuned hyperparameters and predict test set labels.
+
+    Parameters:
+    - X_train: training feature matrix
+    - y_train: training labels
+    - X_test: test feature matrix
+
+    Returns:
+    - xgb_classifier: trained XGBoost model
+    - y_predict: predicted labels for the test set
+    """
     xgb_classifier = XGBClassifier(
         colsample_bytree=0.9,
         gamma=0.1,
@@ -18,12 +36,24 @@ def train_and_evaluate_xgb_model(X_train, y_train, X_test):
     )
     xgb_classifier.fit(X_train, y_train)
 
-    # Use the trained XGBoost model to predict labels for the test set
+    # Predict labels for the test set
     y_predict = xgb_classifier.predict(X_test)
 
     return xgb_classifier, y_predict
 
-# 
+
+# -------------------------------
+# Save Trained Model and Scaler
+# -------------------------------
 def save_model_outputs(xgb_classifier, scaler, model_path, scaler_path):
+    """
+    Save the trained XGBoost classifier and the scaler for future use.
+
+    Parameters:
+    - xgb_classifier: trained XGBoost model
+    - scaler: fitted scaler object
+    - model_path: file path to save the model
+    - scaler_path: file path to save the scaler
+    """
     joblib.dump(xgb_classifier, model_path)
     joblib.dump(scaler, scaler_path)

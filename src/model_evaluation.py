@@ -1,3 +1,6 @@
+# -------------------------------
+# Imports
+# -------------------------------
 from sklearn.metrics import (
     accuracy_score,
     precision_score,
@@ -9,8 +12,22 @@ from sklearn.metrics import (
 from sklearn.model_selection import cross_val_score
 
 
-# Cross Validations to compare to actual model results
+# -------------------------------
+# Cross-Validation Results
+# -------------------------------
 def get_cross_validation_results(xgb_classifier, X_train, y_train):
+    """
+    Perform 5-fold cross-validation on the XGBoost classifier for accuracy, 
+    precision, recall, and F1 score.
+
+    Parameters:
+    - xgb_classifier: trained XGBoost classifier
+    - X_train: training features
+    - y_train: training labels
+
+    Returns:
+    - results: dictionary containing individual fold scores and averages
+    """
     accuracy_scores = cross_val_score(
         xgb_classifier,
         X_train, y_train,
@@ -48,17 +65,26 @@ def get_cross_validation_results(xgb_classifier, X_train, y_train):
 
     return results
 
-# 
+
+# -------------------------------
+# Evaluate Model on Test Set
+# -------------------------------
 def evaluate_model(y_test, y_predict):
+    """
+    Compute accuracy, precision, recall, and F1 score on test set predictions.
+
+    Parameters:
+    - y_test: true labels
+    - y_predict: predicted labels
+
+    Returns:
+    - metrics_results: list of metric values in order [accuracy, precision, recall, f1]
+    """
     metrics_results = [
         accuracy_score(y_test, y_predict),
         precision_score(y_test, y_predict),
         recall_score(y_test, y_predict),
         f1_score(y_test, y_predict)
     ]
+    
     return metrics_results
-
-# moved... redundant?
-# def conf_matrix(y_test, y_predict):
-#     cm = confusion_matrix(y_test, y_predict)
-#     return cm

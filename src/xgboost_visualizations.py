@@ -1,13 +1,25 @@
-# from sklearn.metrics import confusion_matrix
-from sklearn.metrics import confusion_matrix, PrecisionRecallDisplay, RocCurveDisplay
-
+# -------------------------------
+# Imports
+# -------------------------------
 import matplotlib.pyplot as plt
 import seaborn as sns
+from sklearn.metrics import confusion_matrix, PrecisionRecallDisplay, RocCurveDisplay
 
 
-# XGBoost Confusion Matrix
+# -------------------------------
+# Display Confusion Matrix
+# -------------------------------
 def display_confusion_matrix(y_test, y_predict):
-    # Create a heatmap visualization of the confusion matrix
+    """
+    Create a heatmap visualization of the confusion matrix.
+
+    Parameters:
+    - y_test: true labels
+    - y_predict: predicted labels
+
+    Returns:
+    - fig: matplotlib figure object
+    """
     cm = confusion_matrix(y_test, y_predict)
 
     fig, ax = plt.subplots(figsize=(7, 6))
@@ -22,21 +34,28 @@ def display_confusion_matrix(y_test, y_predict):
         ax=ax
     )
 
-    #  Label axes and add a descriptive title
+    #  Label axes and add title
     plt.xlabel('Predicted', fontsize=14)
     plt.ylabel('Actual', fontsize=14)
-    plt.title(
-        'Confusion Matrix Heatmap\nXGBoost Model',
-        fontweight='bold',
-        fontsize=16
-    )
+    plt.title('Confusion Matrix Heatmap\nXGBoost Model', fontweight='bold', fontsize=16)
 
     # Disabled plt.show(); Streamlit will render firgures in web app
-    return fig # Return current figure
+    return fig 
 
-# Bar Plot
+
+# -------------------------------
+# Display Bar Plot of Metrics
+# -------------------------------
 def display_bar_plot(metrics_results):
-    # Create bar plot to visualize key performance metrics
+    """
+    Create a bar plot to visualize key performance metrics: accuracy, precision, recall, F1.
+
+    Parameters:
+    - metrics_results: list of metric values [accuracy, precision, recall, F1]
+
+    Returns:
+    - fig: matplotlib figure object
+    """
     fig, ax = plt.subplots()
 
     metrics_labels = ['accuracy', 'precision', 'recall', 'F1']
@@ -44,35 +63,60 @@ def display_bar_plot(metrics_results):
 
     bars = ax.bar(metrics_labels, metrics_results, color=bar_colors)
 
-    # Add numeric value labels above each bar
+    # Add numeric labels above bars
     for bar, score in zip(bars, metrics_results):
         ax.text(bar.get_x() + bar.get_width()/2, bar.get_height() + 0.02,
             f"{score:.4f}", ha='center', va='bottom', fontsize=10)
 
-    # Set axis limits, labels, and title
     ax.set_ylim(0, 1.10)
     ax.set_ylabel('Model Metrics')
     ax.set_title('Supervised Mahine Model Classification Results')
 
     # Disabled plt.show(); Streamlit will render firgures in web app
-    return fig # Return current figure
+    return fig 
     
 
-# Roc Curve
+# -------------------------------
+# Display ROC Curve
+# -------------------------------
 def display_roc_curve(xgb_classifier, X_test, y_test):
+    """
+    Plot the ROC curve for the XGBoost classifier.
+
+    Parameters:
+    - xgb_classifier: trained XGBoost model
+    - X_test: test feature matrix
+    - y_test: test labels
+
+    Returns:
+    - fig: matplotlib figure object
+    """
     fig, ax = plt.subplots()
     RocCurveDisplay.from_estimator(xgb_classifier, X_test, y_test, ax=ax)
     ax.set_title('ROC Curve — Model Comparison')
 
     # Disabled plt.show(); Streamlit will render firgures in web app
-    return fig # Return current figure
+    return fig 
 
 
-# Precision - Recall
+# -------------------------------
+# Display Precision-Recall Curve
+# -------------------------------
 def display_precision_recall(xgb_classifier, X_test, y_test):
+    """
+    Plot the Precision-Recall curve for the XGBoost classifier.
+
+    Parameters:
+    - xgb_classifier: trained XGBoost model
+    - X_test: test feature matrix
+    - y_test: test labels
+
+    Returns:
+    - fig: matplotlib figure object
+    """
     fig, ax = plt.subplots()
     PrecisionRecallDisplay.from_estimator(xgb_classifier, X_test, y_test, ax=ax)
     ax.set_title('Precision-Recall Curve — Intrusion Detection')
 
     # Disabled plt.show(); Streamlit will render firgures in web app
-    return fig # Return current figure
+    return fig 

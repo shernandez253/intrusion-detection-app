@@ -1,4 +1,7 @@
-from src.dataset_analysis import display_dataset_distribution, plot_correlation_heatmap
+# -------------------------------
+# Imports
+# -------------------------------
+# Local modules
 from src.data_preprocessing import (
     load_dataset, 
     split_features_labels, 
@@ -6,6 +9,7 @@ from src.data_preprocessing import (
     standardize_features,
     split_training_testing_sets
 )
+from src.dataset_analysis import display_dataset_distribution, plot_correlation_heatmap
 from src.model_evaluation import evaluate_model, display_cross_validation_results
 from src.model_training import train_and_evaluate_xgb_model, save_model_outputs
 from xgboost_visualizations import (
@@ -16,6 +20,9 @@ from xgboost_visualizations import (
 )
 
 
+# -------------------------------
+# Load & Prepare Dataset
+# -------------------------------
 # Load dataset
 intrusion_df = load_dataset('data/cybersecurity_intrusion_data.csv')
 
@@ -34,16 +41,27 @@ X_train, X_test, y_train, y_test = split_training_testing_sets(X_encoded, y, tes
 num_col_indices = [11, 12, 13, 15]
 X_train, X_test, scaler = standardize_features(X_train, X_test, num_col_indices)
 
+
+# -------------------------------
+# Model Training & Evaluation
+# -------------------------------
 # Train the XGBoost classifier and get predicted labels
 xgb_classifier, y_predict = train_and_evaluate_xgb_model(X_train, y_train, X_test)
 
-# Train the XGBoost classifier and get predicted labels
+# Evaluate model on test set
 metrics_results = evaluate_model(y_test, xgb_classifier.predict(X_test))
 
+
+# -------------------------------
+# Save Model & Preprocessor
+# -------------------------------
 # Save the trained model and the scaler for future use
 save_model_outputs(xgb_classifier, scaler, "models/xgb_model.pkl", "models/scaler.pkl")
 
-## Disabled; Streamlit will render figures in web app
+
+# -------------------------------
+# Visualization Functions (Disabled for Script)
+# -------------------------------
 # display_cross_validation_results(xgb_classifier, X_train, y_train)
 # display_dataset_distribution(y)
 # plot_correlation_heatmap(intrusion_df)

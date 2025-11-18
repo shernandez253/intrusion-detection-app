@@ -1,9 +1,12 @@
-import streamlit as st
+# -------------------------------
+# Imports
+# -------------------------------
+# Third-party library imports
 import pandas as pd
-import matplotlib.pyplot as plt
-import numpy as np
-
+import streamlit as st
 from PIL import Image
+
+# Local modules
 from src.data_preprocessing import (
     load_dataset, 
     split_features_labels, 
@@ -11,22 +14,25 @@ from src.data_preprocessing import (
     standardize_features,
     split_training_testing_sets
 )
+from src.dataset_analysis import display_dataset_distribution, plot_correlation_heatmap
+from src.model_evaluation import get_cross_validation_results, evaluate_model
+from src.model_training import train_and_evaluate_xgb_model, save_model_outputs
 from src.xgboost_visualizations import (
     display_confusion_matrix, 
     display_bar_plot, 
     display_roc_curve, 
     display_precision_recall
 )
-from src.dataset_analysis import display_dataset_distribution, plot_correlation_heatmap
-from src.model_evaluation import get_cross_validation_results, evaluate_model
-from src.model_training import train_and_evaluate_xgb_model, save_model_outputs
 
 
+# -------------------------------
+# App Header & Branding
+# -------------------------------
 # Load logo
 logo = Image.open("images/logo.png")
 logo_width = 40
 
-# Title
+# Display main title
 st.markdown(
             "<h1 style='text-align: center;'>Adaptive Machine Learning-Based Network Intrusion Detection System</h1>",
             unsafe_allow_html=True # Allows Streamlit to interpret raw HTML code
@@ -35,7 +41,7 @@ st.markdown(
 st.write()
 
 # Columns for logo & subtitle
-sub_col1, sub_col2 = st.columns([0.1, 1])
+sub_col0, sub_col1, sub_col2 = st.columns([0.2, 0.1, 1])
 with sub_col1:
     st.image(logo, width=logo_width)
 with sub_col2:
@@ -46,7 +52,10 @@ with sub_col2:
     
 st.divider()
 
-# Dataset Selection
+
+# -------------------------------
+# Dataset Selection (Upload or Default)
+# -------------------------------
 ds_user_option = st.radio(
     "Choose dataset to upload:", 
     ("Upload your CSV file", "Use default dataset")
@@ -58,23 +67,30 @@ if ds_user_option == "Upload your CSV file":
     if user_csv_file is not None:
         intrusion_df = pd.read_csv(user_csv_file)
         # **** add a spinning wait symbol if possible
-        st.success("Your dataset has uploaded succesfully.")
+        st.success("✅ Your dataset has uploaded succesfully.")
     else:
-        st.warning("Please upload a CSV file to proceed or use the default dataset.")
+        st.warning("⚠️ Please upload a CSV file to proceed or use the default dataset.")
         intrusion_df = None
 else:
     intrusion_df = load_dataset('data/cybersecurity_intrusion_data.csv')
     st.info("Using default dataset.")
 
+# Stop execution if no dataset is loaded
 if intrusion_df is None:
     st.stop()
 
+
+# -------------------------------
 # Dataset Overview
+# -------------------------------
 st.write("Dataset preview:")
 st.dataframe(intrusion_df.head())
-    
 st.divider()
 
+
+# -------------------------------
+# Data Preprocessing
+# -------------------------------
 # Seperate features and target labels
 X, y = split_features_labels(intrusion_df)
 
@@ -90,13 +106,20 @@ X_train, X_test, y_train, y_test = split_training_testing_sets(X_encoded, y, tes
 num_col_indices = [11, 12, 13, 15]
 X_train, X_test, scaler = standardize_features(X_train, X_test, num_col_indices)
 
-# Train the XGBoost classifier and get predicted labels
+
+# -------------------------------
+# Model Training & Evaluation
+# -------------------------------
+# Train the XGBoost classifier
 xgb_classifier, y_predict = train_and_evaluate_xgb_model(X_train, y_train, X_test)
 
-# Train the XGBoost classifier and get predicted labels
+# Evaluate model on test set
 metrics_results = evaluate_model(y_test, xgb_classifier.predict(X_test))
 
+
+# -------------------------------
 # Dataset Analysis
+# -------------------------------
 st.header("Dataset Analysis")
 
 tab1, tab2 = st.tabs(["Distribution", "Correlation Heatmap"])
@@ -113,7 +136,10 @@ with tab2:
 
 st.divider()
 
-# Radio buttons
+
+# -------------------------------
+# XGBoost Model Results Visualization
+# -------------------------------
 st.header("XGBoost Model Results")
 option = st.radio(
     "Choose a visualization:",
@@ -129,7 +155,10 @@ elif option == "ROC Curve":
 else:
     st.pyplot(display_precision_recall(xgb_classifier, X_test, y_test))
 
-# Cross Validation Results
+
+# -------------------------------
+# Cross-Validation Results
+# -------------------------------
 results = get_cross_validation_results(xgb_classifier, X_train, y_train)
 
 cv_df = pd.DataFrame({
@@ -145,9 +174,7 @@ cv_df = pd.DataFrame({
                results["recall_scores"][4], results["f1_scores"][4]],
     "Average": [results["avg_accuracy"], results["avg_precision"],
                 results["avg_recall"], results["avg_f1"]]
-    }, 
-    index=["Accuracy", "Precision", "Recall", "F1 Score"]
-)
+}, index=["Accuracy", "Precision", "Recall", "F1 Score"])
 
 st.divider()
 
@@ -161,7 +188,6 @@ st.markdown("<br><br>", unsafe_allow_html=True)
 st.subheader("Comparison")
 metrics = ["Accuracy", "Precision", "Recall", "F1 Score"]
 
-# Cross-validation averages
 cross_avg = [
     results["avg_accuracy"],
     results["avg_precision"],
@@ -169,7 +195,6 @@ cross_avg = [
     results["avg_f1"]
 ]
 
-# Model results on test set
 model_results = [
     metrics_results[0],
     metrics_results[1],
@@ -177,18 +202,19 @@ model_results = [
     metrics_results[3]
 ]
 
-# Create a DataFrame
 df = pd.DataFrame({
     "Metric": metrics,
     "Cross-Validation": cross_avg,
     "Model Results": model_results
 })
 
-# Display bar chart unstacked
 st.bar_chart(df.set_index("Metric"), stack=False)
-
 st.divider()
 
+
+# -------------------------------
+# Analysis Summary
+# -------------------------------
 st.header("Analysis Summary")
 
 # Dataset statistics
