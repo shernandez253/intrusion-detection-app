@@ -3,7 +3,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import numpy as np
 
-
+from PIL import Image
 from src.data_preprocessing import (
     load_dataset, 
     split_features_labels, 
@@ -22,11 +22,58 @@ from src.model_evaluation import get_cross_validation_results, evaluate_model
 from src.model_training import train_and_evaluate_xgb_model, save_model_outputs
 
 
-# Company Title
-st.title("Sparta Intrusion Detection")
+# Load logo
+logo = Image.open("images/logo.png")
+logo_width = 40
 
-# Load dataset
-intrusion_df = load_dataset('data/cybersecurity_intrusion_data.csv')
+# Title
+st.markdown(
+            "<h1 style='text-align: center;'>Adaptive Machine Learning-Based Network Intrusion Detection System</h1>",
+            unsafe_allow_html=True # Allows Streamlit to interpret raw HTML code
+)
+
+st.write()
+
+# Columns for logo & subtitle
+sub_col1, sub_col2 = st.columns([0.1, 1])
+with sub_col1:
+    st.image(logo, width=logo_width)
+with sub_col2:
+    st.markdown(
+        "<h4 style='text-align: left; font-style: italic; color: gray;'>Powered by Sparta Cybersecurity Defense</h4>",
+        unsafe_allow_html=True
+    )
+    
+st.divider()
+
+# Dataset Selection
+ds_user_option = st.radio(
+    "Choose dataset to upload:", 
+    ("Upload your own csv file", "Use default dataset")
+)
+
+if ds_user_option == "Upload your own csv file":
+    user_csv_file = st.file_uploader("Upload CSV file", type=["csv"])
+
+    if user_csv_file is not None:
+        intrusion_df = pd.read_csv(user_csv_file)
+        # **** add a spinning wait symbol if possible
+        st.success("Your dataset has uploaded succesfully.")
+    else:
+        st.warning("Please upload a CSV file to proceed or use the default dataset.")
+        intrusion_df = None
+else:
+    intrusion_df = load_dataset('data/cybersecurity_intrusion_data.csv')
+    st.info("Using default dataset.")
+
+if intrusion_df is None:
+    st.stop()
+
+# Dataset Overview
+st.write("Dataset preview:")
+st.dataframe(intrusion_df.head())
+    
+st.divider()
 
 # Seperate features and target labels
 X, y = split_features_labels(intrusion_df)
@@ -48,7 +95,6 @@ xgb_classifier, y_predict = train_and_evaluate_xgb_model(X_train, y_train, X_tes
 
 # Train the XGBoost classifier and get predicted labels
 metrics_results = evaluate_model(y_test, xgb_classifier.predict(X_test))
-st.divider()
 
 # Dataset Analysis
 st.header("Dataset Analysis")
@@ -64,6 +110,8 @@ with tab2:
     tab2.write("Heatmap")
     fig2 = plot_correlation_heatmap(intrusion_df)
     st.pyplot(fig2)
+
+st.divider()
 
 # Radio buttons
 st.header("XGBoost Model Results")
@@ -101,9 +149,12 @@ cv_df = pd.DataFrame({
     index=["Accuracy", "Precision", "Recall", "F1 Score"]
 )
 
+st.divider()
+
 st.header("XGBoost Cross-Validation Results")
 st.table(cv_df)
 
+st.markdown("<br><br>", unsafe_allow_html=True)
 # Comparison
 # Metrics
 metrics = ["Accuracy", "Precision", "Recall", "F1 Score"]
@@ -124,15 +175,17 @@ model_results = [
     metrics_results[3]
 ]
 
-# Create a DataFrame suitable for st.bar_chart or st.vega_lite_chart
+# Create a DataFrame
 df = pd.DataFrame({
     "Metric": metrics,
     "Cross-Validation": cross_avg,
     "Model Results": model_results
 })
 
-# For st.bar_chart(), Streamlit wants numeric columns as values
+# 
 st.bar_chart(df.set_index("Metric"), stack=False)
+
+st.divider()
 
 st.header("Analysis Summary")
 
@@ -164,4 +217,3 @@ st.info(
     "This application proactively identifies potential network intrusions "
     "and provides actionable insights to support cybersecurity decision-making."
 )
-
