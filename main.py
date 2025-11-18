@@ -8,7 +8,7 @@ from src.data_preprocessing import (
 )
 from src.model_evaluation import evaluate_model, display_cross_validation_results
 from src.model_training import train_and_evaluate_xgb_model, save_model_outputs
-from src.visualizations import (
+from xgboost_visualizations import (
     display_confusion_matrix, 
     display_bar_plot, 
     display_roc_curve, 

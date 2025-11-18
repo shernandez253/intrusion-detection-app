@@ -1,5 +1,9 @@
 import streamlit as st
+import pandas as pd
 import matplotlib.pyplot as plt
+import numpy as np
+
+
 from src.data_preprocessing import (
     load_dataset, 
     split_features_labels, 
@@ -7,7 +11,7 @@ from src.data_preprocessing import (
     standardize_features,
     split_training_testing_sets
 )
-from src.visualizations import (
+from src.xgboost_visualizations import (
     display_confusion_matrix, 
     display_bar_plot, 
     display_roc_curve, 
@@ -18,6 +22,7 @@ from src.model_evaluation import get_cross_validation_results, evaluate_model
 from src.model_training import train_and_evaluate_xgb_model, save_model_outputs
 
 
+# Company Title
 st.title("Sparta Intrusion Detection")
 
 # Load dataset
@@ -25,27 +30,6 @@ intrusion_df = load_dataset('data/cybersecurity_intrusion_data.csv')
 
 # Seperate features and target labels
 X, y = split_features_labels(intrusion_df)
-
-# Dataset Analysis
-st.header("Dataset Analysis")
-
-tab1, tab2 = st.tabs(["Distribution", "Correlation Heatmap"])
-
-with tab1:
-    tab1.write("Distribution of Network Activity")
-    fig1 = display_dataset_distribution(y)
-    st.pyplot(fig1)
-
-with tab2:
-    tab2.write("Heatmap")
-    fig2 = plot_correlation_heatmap(intrusion_df)
-    st.pyplot(fig2)
-
-# # Show class distribution to check dataset balance
-# display_dataset_distribution(y)
-
-# # Display heatmap correlation to understand feature relationships
-# plot_correlation_heatmap(intrusion_df)
 
 # Encode categorical features
 X_encoded, ct = encode_features(X)
@@ -66,17 +50,20 @@ xgb_classifier, y_predict = train_and_evaluate_xgb_model(X_train, y_train, X_tes
 metrics_results = evaluate_model(y_test, xgb_classifier.predict(X_test))
 st.divider()
 
-# Cross Validation Results
-st.header("XGBoost Cross Validation Results")
-results = get_cross_validation_results(xgb_classifier, X_train, y_train)
+# Dataset Analysis
+st.header("Dataset Analysis")
 
-st.subheader("Recall Scores")
-st.write(results["recall_scores"])
-st.write("Average Recall:", results["avg_recall"])
+tab1, tab2 = st.tabs(["Distribution", "Correlation Heatmap"])
 
-st.subheader("F1 Scores")
-st.write(results["f1_scores"])
-st.write("Average F1:", results["avg_f1"])
+with tab1:
+    tab1.write("Distribution of Network Activity")
+    fig1 = display_dataset_distribution(y)
+    st.pyplot(fig1)
+
+with tab2:
+    tab2.write("Heatmap")
+    fig2 = plot_correlation_heatmap(intrusion_df)
+    st.pyplot(fig2)
 
 # Radio buttons
 st.header("XGBoost Model Results")
@@ -93,3 +80,88 @@ elif option == "ROC Curve":
     st.pyplot(display_roc_curve(xgb_classifier, X_test, y_test))
 else:
     st.pyplot(display_precision_recall(xgb_classifier, X_test, y_test))
+
+# Cross Validation Results
+results = get_cross_validation_results(xgb_classifier, X_train, y_train)
+
+cv_df = pd.DataFrame({
+    "Fold 1": [results["accuracy_scores"][0], results["precision_scores"][0],
+               results["recall_scores"][0], results["f1_scores"][0]],
+    "Fold 2": [results["accuracy_scores"][1], results["precision_scores"][1],
+               results["recall_scores"][1], results["f1_scores"][1]],
+    "Fold 3": [results["accuracy_scores"][2], results["precision_scores"][2],
+               results["recall_scores"][2], results["f1_scores"][2]],
+    "Fold 4": [results["accuracy_scores"][3], results["precision_scores"][3],
+               results["recall_scores"][3], results["f1_scores"][3]],
+    "Fold 5": [results["accuracy_scores"][4], results["precision_scores"][4],
+               results["recall_scores"][4], results["f1_scores"][4]],
+    "Average": [results["avg_accuracy"], results["avg_precision"],
+                results["avg_recall"], results["avg_f1"]]
+    }, 
+    index=["Accuracy", "Precision", "Recall", "F1 Score"]
+)
+
+st.header("XGBoost Cross-Validation Results")
+st.table(cv_df)
+
+# Comparison
+# Metrics
+metrics = ["Accuracy", "Precision", "Recall", "F1 Score"]
+
+# Cross-validation averages
+cross_avg = [
+    results["avg_accuracy"],
+    results["avg_precision"],
+    results["avg_recall"],
+    results["avg_f1"]
+]
+
+# Model results on test set
+model_results = [
+    metrics_results[0],
+    metrics_results[1],
+    metrics_results[2],
+    metrics_results[3]
+]
+
+# Create a DataFrame suitable for st.bar_chart or st.vega_lite_chart
+df = pd.DataFrame({
+    "Metric": metrics,
+    "Cross-Validation": cross_avg,
+    "Model Results": model_results
+})
+
+# For st.bar_chart(), Streamlit wants numeric columns as values
+st.bar_chart(df.set_index("Metric"), stack=False)
+
+st.header("Analysis Summary")
+
+# Example dataset statistics
+num_records = len(intrusion_df)
+num_features = intrusion_df.shape[1]
+attack_count = sum(y) 
+normal_count = len(y) - attack_count
+
+st.subheader("Dataset Overview")
+st.write(f"Total records: {num_records}")
+st.write(f"Number of features: {num_features}")
+st.write(f"Normal events: {normal_count}")
+st.write(f"Potential attack events: {attack_count}")
+
+# Model-based summary
+attack_ratio = attack_count / num_records
+if attack_ratio > 0.1:
+    st.warning(
+        "⚠️ High proportion of events flagged as potential attacks. "
+        "Immediate investigation is recommended."
+    )
+else:
+    st.success(
+        "✅ Most network activity appears normal. Continue monitoring for unusual activity."
+    )
+
+st.info(
+    "This application proactively identifies potential network intrusions "
+    "and provides actionable insights to support cybersecurity decision-making."
+)
+
