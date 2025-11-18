@@ -20,16 +20,6 @@ col3.write(slider)
 
 df = main.intrusion_df
 
-# Tabs
-tab1, tab2 = st.tabs(["Line plot", "Bar plot"])
-
-with tab1:
-    tab1.write("A line plot")
-    st.line_chart(df, x="year", y=["col1", "col2", "col3"])
-
-with tab2:
-    tab1.write("bar plot")
-    st.line_chart(df, x="year", y=["col1", "col2", "col3"])
 
 # Expander (collapsible element)
 with st.expander("Click to expand"):
