@@ -28,7 +28,7 @@ def encode_features(X, catagorical_indicies=[1, 4, 7]):
     return X_encoded, ct
 
 # Standardize numerical features
-def standardize_features(X_train, X_test, num_col_indices=[11, 12, 13, 15]):
+def standardize_features(X_train, X_test, num_col_indices):
     sc = StandardScaler()
     X_train[:, num_col_indices] = sc.fit_transform(X_train[:, num_col_indices]) # Applied to selected numerical columns in training and test sets
     X_test[:, num_col_indices] = sc.transform(X_test[:, num_col_indices])

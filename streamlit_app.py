@@ -49,10 +49,10 @@ st.divider()
 # Dataset Selection
 ds_user_option = st.radio(
     "Choose dataset to upload:", 
-    ("Upload your own csv file", "Use default dataset")
+    ("Upload your CSV file", "Use default dataset")
 )
 
-if ds_user_option == "Upload your own csv file":
+if ds_user_option == "Upload your CSV file":
     user_csv_file = st.file_uploader("Upload CSV file", type=["csv"])
 
     if user_csv_file is not None:
