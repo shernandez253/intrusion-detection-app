@@ -151,12 +151,14 @@ cv_df = pd.DataFrame({
 
 st.divider()
 
-st.header("XGBoost Cross-Validation Results")
+st.header("XGBoost Cross Validation and Result Comparison")
+st.subheader("Cross-Validation Results")
 st.table(cv_df)
 
 st.markdown("<br><br>", unsafe_allow_html=True)
-# Comparison
-# Metrics
+
+# Comparison Bar Chart
+st.subheader("Comparison")
 metrics = ["Accuracy", "Precision", "Recall", "F1 Score"]
 
 # Cross-validation averages
@@ -182,14 +184,14 @@ df = pd.DataFrame({
     "Model Results": model_results
 })
 
-# 
+# Display bar chart unstacked
 st.bar_chart(df.set_index("Metric"), stack=False)
 
 st.divider()
 
 st.header("Analysis Summary")
 
-# Example dataset statistics
+# Dataset statistics
 num_records = len(intrusion_df)
 num_features = intrusion_df.shape[1]
 attack_count = sum(y) 
