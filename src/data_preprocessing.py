@@ -13,12 +13,20 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 # -------------------------------
 def load_dataset(file):
     """
-    Load CSV dataset and remove non-predictive ID column.
+    Load CSV dataset
     """
     intrusion_df = pd.read_csv(file)
-    intrusion_df = intrusion_df.drop('session_id', axis=1) # Drop the non-predictive ID column
     return intrusion_df
 
+# -------------------------------
+# Drop ID Column
+# -------------------------------
+def drop_id_col(intrusion_df):
+    """
+    Remove non-predictive ID column.
+    """
+    intrusion_df = intrusion_df.drop('session_id', axis=1) # Drop the non-predictive ID column
+    return intrusion_df
 
 # -------------------------------
 # Split Features and Labels

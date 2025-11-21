@@ -2,6 +2,7 @@
 # Imports
 # -------------------------------
 # Third-party library imports
+import io
 import pandas as pd
 import streamlit as st
 from PIL import Image
@@ -9,6 +10,7 @@ from PIL import Image
 # Local modules
 from src.data_preprocessing import (
     load_dataset, 
+    drop_id_col,
     split_features_labels, 
     encode_features, 
     standardize_features,
@@ -65,28 +67,35 @@ if ds_user_option == "Upload your CSV file":
     user_csv_file = st.file_uploader("Upload CSV file", type=["csv"])
 
     if user_csv_file is not None:
-        intrusion_df = pd.read_csv(user_csv_file)
-        # **** add a spinning wait symbol if possible
-        st.success("✅ Your dataset has uploaded succesfully.")
+        try:
+            # Decode bytes and read CSV safely
+            raw_intrusion_df = pd.read_csv(io.StringIO(user_csv_file.getvalue().decode("utf-8")))
+            st.success("✅ Your dataset has uploaded succesfully.")
+        except Exception as e:
+            raw_intrusion_df = None
+            st.error(f"❌ Failed to read CSV: {e}")
     else:
         st.warning("⚠️ Please upload a CSV file to proceed or use the default dataset.")
-        intrusion_df = None
+        raw_intrusion_df = None
 else:
-    intrusion_df = load_dataset('data/cybersecurity_intrusion_data.csv')
+    raw_intrusion_df = load_dataset('data/cybersecurity_intrusion_data.csv')
     st.info("Using default dataset.")
 
 # Stop execution if no dataset is loaded
-if intrusion_df is None:
+if raw_intrusion_df is None:
     st.stop()
-
 
 # -------------------------------
 # Dataset Overview
 # -------------------------------
 st.write("Dataset preview:")
-st.dataframe(intrusion_df.head())
+st.dataframe(raw_intrusion_df.head())
 st.divider()
 
+# -------------------------------
+# Drop ID Column
+# -------------------------------
+intrusion_df = drop_id_col(raw_intrusion_df) 
 
 # -------------------------------
 # Data Preprocessing
