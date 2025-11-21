@@ -91,30 +91,39 @@ if raw_intrusion_df is None:
 # -------------------------------
 # Raw Dataset Overview
 # -------------------------------
-st.write("Raw Dataset preview:")
+st.write("Raw Dataset Preview:")
 st.dataframe(raw_intrusion_df.head())
 st.divider()
 
 
-# -------------------------------
+# ----------------------------------------------
 # Drop ID-like Columns (Auto + Optional User)
-# -------------------------------
-st.header("Data Cleaning: Remove Unwanted Columns")
-
+# ----------------------------------------------
 # Automatically remove columns that contain "id" in their name
 intrusion_df = drop_id_col(raw_intrusion_df) 
 
 # Optional User-selected Drop Columns
 if ds_user_option == "Upload your CSV file":
-    user_cols_to_drop = st.multiselect(
-        "Select any additional columns to drop (optional):",
-        intrusion_df.columns
+    st.header("Data Cleaning: Remove Non-Predictive Columns")
+
+    # Let the user select the target column 
+    target_column = st.selectbox(
+        "Select the target column:",
+        raw_intrusion_df.columns
     )
 
-    drop_usr_selected_cols(user_cols_to_drop, intrusion_df)
+    # Let the user optionally select additional columns to drop, 
+    # excluding the target column to prevent accidental removal
+    user_cols_to_drop = st.multiselect(
+        "Select additional non-predictive columns to drop (e.g., timestamps, IDs, etc.):",
+        raw_intrusion_df.columns.difference([target_column])
+    )
 
-st.write()
-st.divider()
+    # Drop the user-selected columns from the dataset
+    intrusion_df = drop_usr_selected_cols(user_cols_to_drop, raw_intrusion_df)
+
+    st.write()
+    st.divider()
 
 
 # -------------------------------
@@ -167,6 +176,7 @@ with tab2:
     tab2.write("Distribution of Network Activity")
     fig2 = display_dataset_distribution(y)
     st.pyplot(fig2)
+
 
 st.divider()
 
