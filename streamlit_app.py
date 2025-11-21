@@ -13,7 +13,9 @@ from src.data_preprocessing import (
     drop_id_col,
     drop_usr_selected_cols,
     split_features_labels, 
+    cat_cols_to_encode,
     encode_features, 
+    detect_num_cols_to_scale,
     standardize_features,
     split_training_testing_sets
 )
@@ -82,9 +84,8 @@ else:
     raw_intrusion_df = load_dataset('data/cybersecurity_intrusion_data.csv')
     st.info("Using default dataset.")
 
-# Stop execution if no dataset is loaded
 if raw_intrusion_df is None:
-    st.stop()
+    st.stop() # Stop execution if no dataset is loaded
 
 
 # -------------------------------
@@ -96,15 +97,14 @@ st.divider()
 
 
 # -------------------------------
-# Drop ID-like Columns
+# Drop ID-like Columns (Auto + Optional User)
 # -------------------------------
-# Automatically remove columns that contain "id" in their name - that don't help the ML model
+st.header("Data Cleaning: Remove Unwanted Columns")
+
+# Automatically remove columns that contain "id" in their name
 intrusion_df = drop_id_col(raw_intrusion_df) 
 
-
-# -------------------------------
 # Optional User-selected Drop Columns
-# -------------------------------
 if ds_user_option == "Upload your CSV file":
     user_cols_to_drop = st.multiselect(
         "Select any additional columns to drop (optional):",
@@ -113,6 +113,9 @@ if ds_user_option == "Upload your CSV file":
 
     drop_usr_selected_cols(user_cols_to_drop, intrusion_df)
 
+st.write()
+st.divider()
+
 
 # -------------------------------
 # Data Preprocessing
@@ -120,16 +123,22 @@ if ds_user_option == "Upload your CSV file":
 # Seperate features and target labels
 X, y = split_features_labels(intrusion_df)
 
+# Detect categorical columns that require One Hot Encoding
+cat_indices = cat_cols_to_encode(intrusion_df)
+
 # Encode categorical features
-X_encoded, ct = encode_features(X, intrusion_df)
+X_encoded, ct = encode_features(X, cat_indices)
 
 # Split training set (80%) and test set (20%)
 test_size = 0.2
 random_state = 1
 X_train, X_test, y_train, y_test = split_training_testing_sets(X_encoded, y, test_size, random_state)
 
+# Detect numerical columns that require standardization
+numeric_indices = detect_num_cols_to_scale(intrusion_df)
+
 # Standardize numerical columns
-X_train, X_test, scaler = standardize_features(X_train, X_test, intrusion_df)
+X_train, X_test, scaler = standardize_features(X_train, X_test, numeric_indices)
 
 
 # -------------------------------
@@ -147,16 +156,16 @@ metrics_results = evaluate_model(y_test, xgb_classifier.predict(X_test))
 # -------------------------------
 st.header("Dataset Analysis")
 
-tab1, tab2 = st.tabs(["Distribution", "Correlation Heatmap"])
+tab1, tab2 = st.tabs(["Correlation Heatmap", "Distribution"])
 
 with tab1:
-    tab1.write("Distribution of Network Activity")
-    fig1 = display_dataset_distribution(y)
+    tab1.write("Heatmap")
+    fig1 = plot_correlation_heatmap(intrusion_df)
     st.pyplot(fig1)
 
 with tab2:
-    tab2.write("Heatmap")
-    fig2 = plot_correlation_heatmap(intrusion_df)
+    tab2.write("Distribution of Network Activity")
+    fig2 = display_dataset_distribution(y)
     st.pyplot(fig2)
 
 st.divider()
