@@ -11,6 +11,7 @@ from PIL import Image
 from src.data_preprocessing import (
     load_dataset, 
     drop_id_col,
+    drop_usr_selected_cols,
     split_features_labels, 
     encode_features, 
     standardize_features,
@@ -56,7 +57,7 @@ st.divider()
 
 
 # -------------------------------
-# Dataset Selection (Upload or Default)
+# Dataset Selection (User Upload or Default)
 # -------------------------------
 ds_user_option = st.radio(
     "Choose dataset to upload:", 
@@ -85,17 +86,33 @@ else:
 if raw_intrusion_df is None:
     st.stop()
 
+
 # -------------------------------
-# Dataset Overview
+# Raw Dataset Overview
 # -------------------------------
-st.write("Dataset preview:")
+st.write("Raw Dataset preview:")
 st.dataframe(raw_intrusion_df.head())
 st.divider()
 
+
 # -------------------------------
-# Drop ID Column
+# Drop ID-like Columns
 # -------------------------------
+# Automatically remove columns that contain "id" in their name - that don't help the ML model
 intrusion_df = drop_id_col(raw_intrusion_df) 
+
+
+# -------------------------------
+# Optional User-selected Drop Columns
+# -------------------------------
+if ds_user_option == "Upload your CSV file":
+    user_cols_to_drop = st.multiselect(
+        "Select any additional columns to drop (optional):",
+        intrusion_df.columns
+    )
+
+    drop_usr_selected_cols(user_cols_to_drop, intrusion_df)
+
 
 # -------------------------------
 # Data Preprocessing
@@ -104,7 +121,7 @@ intrusion_df = drop_id_col(raw_intrusion_df)
 X, y = split_features_labels(intrusion_df)
 
 # Encode categorical features
-X_encoded, ct = encode_features(X)
+X_encoded, ct = encode_features(X, intrusion_df)
 
 # Split training set (80%) and test set (20%)
 test_size = 0.2
@@ -112,8 +129,7 @@ random_state = 1
 X_train, X_test, y_train, y_test = split_training_testing_sets(X_encoded, y, test_size, random_state)
 
 # Standardize numerical columns
-num_col_indices = [11, 12, 13, 15]
-X_train, X_test, scaler = standardize_features(X_train, X_test, num_col_indices)
+X_train, X_test, scaler = standardize_features(X_train, X_test, intrusion_df)
 
 
 # -------------------------------

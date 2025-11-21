@@ -15,18 +15,36 @@ def load_dataset(file):
     """
     Load CSV dataset
     """
-    intrusion_df = pd.read_csv(file)
-    return intrusion_df
+    raw_intrusion_df = pd.read_csv(file)
+    return raw_intrusion_df
+
 
 # -------------------------------
 # Drop ID Column
 # -------------------------------
-def drop_id_col(intrusion_df):
+def drop_id_col(raw_intrusion_df):
     """
-    Remove non-predictive ID column.
+    Remove non-predictive ID column(s).
     """
-    intrusion_df = intrusion_df.drop('session_id', axis=1) # Drop the non-predictive ID column
+    # Drop any column with 'id' (case-insensitive) in its name
+    for col in raw_intrusion_df:
+        if 'id' in col.lower():
+            raw_intrusion_df.drop(columns=[col], inplace=True)
+    
+    return raw_intrusion_df
+
+
+# -------------------------------
+# User Selected Columns to Drop
+# -------------------------------
+def drop_usr_selected_cols(cols_to_drop, intrusion_df):
+    """
+    Drop any additional user-selected columns
+    """
+    intrusion_df.drop(columns=cols_to_drop, inplace=True)
+
     return intrusion_df
+
 
 # -------------------------------
 # Split Features and Labels
@@ -43,7 +61,7 @@ def split_features_labels(intrusion_df):
 # -------------------------------
 # Encode Categorical Features
 # -------------------------------
-def encode_features(X, catagorical_indicies=[1, 4, 7]):
+def encode_features(X, intrusion_df):
     """
     Encode categorical columns using one-hot encoding.
     
@@ -51,24 +69,41 @@ def encode_features(X, catagorical_indicies=[1, 4, 7]):
     - X: feature matrix
     - categorical_indices: list of column indices to encode
     """
+    catagorical_cols = intrusion_df.select_dtypes(include=['object', 'category']).columns.tolist()
+    categorical_indices = [intrusion_df.columns.get_loc(col) for col in catagorical_cols]
+    
+
     ct = ColumnTransformer(
-    transformers=[('encoder', OneHotEncoder(), catagorical_indicies)],
+    transformers=[('encoder', OneHotEncoder(), categorical_indices)],
     remainder='passthrough'
     )
     X_encoded = np.array(ct.fit_transform(X))  # Apply transformer and convert features to a Numpy array
+
     return X_encoded, ct
 
 
 # -------------------------------
 # Standardize Numerical Features
 # -------------------------------
-def standardize_features(X_train, X_test, num_col_indices):
+def standardize_features(X_train, X_test, intrusion_df):
     """
     Standardize selected numerical columns in training and test sets.
     """
+    # Detect numeric columns that require standardization
+    numeric_cols = intrusion_df.select_dtypes(include=[np.number]).columns.tolist()
+    numeric_cols_to_scale = []
+
+    for col in numeric_cols:
+        col_range = intrusion_df[col].max() - intrusion_df[col].min()
+        if col_range > 1:
+            numeric_cols_to_scale.append(col)
+
+    numeric_indices = [intrusion_df.columns.get_loc(col) for col in numeric_cols_to_scale]
+
     sc = StandardScaler()
-    X_train[:, num_col_indices] = sc.fit_transform(X_train[:, num_col_indices]) # Applied to selected numerical columns in training and test sets
-    X_test[:, num_col_indices] = sc.transform(X_test[:, num_col_indices])
+    X_train[:, numeric_indices] = sc.fit_transform(X_train[:, numeric_indices]) # Applied to selected numerical columns in training and test sets
+    X_test[:, numeric_indices] = sc.transform(X_test[:, numeric_indices])
+    
     return X_train, X_test, sc
 
 
