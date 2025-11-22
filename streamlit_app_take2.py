@@ -44,8 +44,6 @@ st.markdown(
             unsafe_allow_html=True # Allows Streamlit to interpret raw HTML code
 )
 
-st.write()
-
 # Columns for logo & subtitle
 sub_col0, sub_col1, sub_col2 = st.columns([0.2, 0.1, 1])
 with sub_col1:
@@ -88,7 +86,6 @@ else:
 if raw_intrusion_df is None:
     st.stop() # Stop execution if no dataset is loaded
 
-st.write()
 st.divider()
 
 
@@ -190,7 +187,7 @@ elif ds_user_option == "Use default dataset" and st.session_state["default_datas
     st.rerun()
         
 
-st.write()
+st.write("")
 st.divider()
 
 
@@ -354,46 +351,30 @@ if st.session_state["user_ready_for_analysis"] or st.session_state["default_read
     # -------------------------------
     st.header("Cybersecurity Analysis Briefing")
 
-    # Dataset statistics
-    num_records = len(intrusion_df)
-    num_features = intrusion_df.shape[1]
-    attack_count = sum(y) 
-    normal_count = len(y) - attack_count
-
-    st.subheader("Dataset Overview")
-    st.write(f"Total records: {num_records}")
-    st.write(f"Number of features: {num_features}")
-    st.write(f"Normal events: {normal_count}")
-    st.write(f"Potential attack events: {attack_count}")
-
-    # Model-based summary
-    attack_ratio = attack_count / num_records
-    if attack_ratio > 0.1:
-        st.warning(
-            "⚠️ High proportion of events flagged as potential attacks. "
-            "Immediate investigation is recommended."
-        )
-    else:
-        st.success(
-            "✅ Most network activity appears normal. Continue monitoring for unusual activity."
-        )
-
     st.info(
         "This application proactively identifies potential network intrusions "
         "and provides actionable insights to support cybersecurity decision-making."
     )
 
+    st.write("")
+
+
+    # -------------------------------
+    # Dataset Statistics
+    # -------------------------------
     num_records = len(intrusion_df)
     num_features = intrusion_df.shape[1]
-    attack_count = sum(y)
+    attack_count = sum(y) 
     normal_count = len(y) - attack_count
     attack_ratio = attack_count / num_records
 
-    st.subheader("Dataset Summary")
+    st.subheader("Dataset Overview")
     st.write(f"📊 Total records: {num_records}")
     st.write(f"📊 Number of features: {num_features}")
     st.write(f"✅ Normal events: {normal_count}")
     st.write(f"⚠️ Potential attack events: {attack_count} ({attack_ratio:.2%} of dataset)")
+
+    st.divider()
 
 
     # -------------------------------
@@ -405,13 +386,13 @@ if st.session_state["user_ready_for_analysis"] or st.session_state["default_read
     st.write(f"🔹 Recall: {metrics_results[2]:.2%}")
     st.write(f"🔹 F1 Score: {metrics_results[3]:.2%}")
 
+    st.divider()
+
 
     # -------------------------------
     # Confusion Matrix Insights
     # -------------------------------
     st.subheader("Confusion Matrix Insights")
-
-    # Assuming y_test and y_predict are defined
     from sklearn.metrics import confusion_matrix
     tn, fp, fn, tp = confusion_matrix(y_test, y_predict).ravel()
 
@@ -420,33 +401,23 @@ if st.session_state["user_ready_for_analysis"] or st.session_state["default_read
     st.write(f"⚠️ False Negatives (missed attacks): {fn}")
     st.write(f"✅ True Negatives (normal events correctly ignored): {tn}")
 
+    st.divider()
+
 
     # -------------------------------
-    # Risk Assessment
+    # Risk Assessment & Recommendations
     # -------------------------------
     st.subheader("Risk Assessment & Recommendations")
 
     if attack_ratio > 0.1:
-        st.warning(
-            "⚠️ High proportion of events flagged as potential attacks. "
-            "Immediate investigation is recommended."
-        )
+        st.warning("⚠️ High proportion of events flagged as potential attacks. Immediate investigation is recommended.")
     else:
-        st.success(
-            "✅ Most network activity appears normal. Continue monitoring for unusual activity."
-        )
+        st.success("✅ Most network activity appears normal. Continue monitoring for unusual activity.")
 
     if fn > 0:
-        st.info(
-            f"⚠️ The model missed {fn} attack events (False Negatives). "
-            "Consider reviewing these cases manually or improving monitoring rules."
-        )
-
+        st.info(f"⚠️ The model missed {fn} attack events (False Negatives). Consider reviewing these cases manually or improving monitoring rules.")
     if fp > 0:
-        st.info(
-            f"ℹ️ {fp} normal events were flagged as attacks (False Positives). "
-            "These can be used to refine alert thresholds and reduce noise."
-        )
+        st.info(f"ℹ️ {fp} normal events were flagged as attacks (False Positives). These can be used to refine alert thresholds and reduce noise.")
 
     st.markdown(
         """
