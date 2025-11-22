@@ -100,7 +100,26 @@ st.write("Raw Dataset Preview:")
 with st.expander("Random Sample"):
     st.write(raw_intrusion_df.sample(15))
     
+# -------------------------------
+# Detect dataset toggle and clear old session if needed
+# -------------------------------
+if "prev_ds_option" not in st.session_state:
+    st.session_state["prev_ds_option"] = ds_user_option  # initialize
 
+if st.session_state["prev_ds_option"] != ds_user_option:
+    # Clear session variables for the dataset that is now inactive
+    if ds_user_option == "Upload your CSV file":
+        st.session_state["default_intrusion_df"] = None
+        st.session_state["default_dataset_cleaned"] = False
+        st.session_state["default_ready_for_analysis"] = False
+    else:
+        st.session_state["user_intrusion_df"] = None
+        st.session_state["user_dataset_cleaned"] = False
+        st.session_state["user_ready_for_analysis"] = False
+
+    st.session_state["prev_ds_option"] = ds_user_option
+
+    
 # ----------------------------------------------
 # Drop ID-like Columns (Auto + Optional User)
 # ----------------------------------------------
