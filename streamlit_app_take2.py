@@ -13,6 +13,7 @@ from src.data_preprocessing import (
     drop_id_col,
     drop_usr_selected_cols,
     split_features_labels, 
+    split_features_labels_user,
     cat_cols_to_encode,
     encode_features, 
     detect_num_cols_to_scale,
@@ -119,7 +120,7 @@ if st.session_state["prev_ds_option"] != ds_user_option:
 
     st.session_state["prev_ds_option"] = ds_user_option
 
-    
+
 # ----------------------------------------------
 # Drop ID-like Columns (Auto + Optional User)
 # ----------------------------------------------
@@ -147,14 +148,14 @@ if "default_ready_for_analysis" not in st.session_state:
 if ds_user_option == "Upload your CSV file":
     st.header("Data Cleaning")
     
-    # Optional columns to drop
+    # Target column selection
+    target_column = st.selectbox("Select the target column:", raw_intrusion_df.columns)
+
+    # Optional: columns to drop
     user_cols_to_drop = st.multiselect(
         "Optional: Select additional non-predictive columns to drop (e.g., ID, timestamp):",
         raw_intrusion_df.columns
     )
-
-    # Target column selection
-    target_column = st.selectbox("Select the target column:", raw_intrusion_df.columns)
 
     # Add a button to signal that cleaning is done
     clean_btn = st.button("Clean Dataset")
@@ -162,7 +163,7 @@ if ds_user_option == "Upload your CSV file":
     if clean_btn:
         intrusion_df = drop_usr_selected_cols(user_cols_to_drop, raw_intrusion_df)
 
-        # Save processed data to session so it is still viable during auto-reruns
+        # Store processed dataset and target column in session state to persist across Streamlit reruns
         st.session_state["user_intrusion_df"] = intrusion_df
         st.session_state["user_target_column"] = target_column
         st.session_state["user_dataset_cleaned"] = True
@@ -171,8 +172,8 @@ if ds_user_option == "Upload your CSV file":
 else:
     # Default dataset auto-clean
     intrusion_df = drop_id_col(raw_intrusion_df)
-    # target_column = "target_column_name_in_default"  # replace with your default target
-    # process_btn = True  # automatically proceed for default dataset
+    
+    # Store processed dataset and target column in session state to persist across Streamlit reruns
     st.session_state["default_intrusion_df"] = intrusion_df
     st.session_state["default_target_column"] = "target_column_name_in_default"
     st.session_state["default_dataset_cleaned"] = True
@@ -197,8 +198,6 @@ st.divider()
 # Data Preprocessing
 # -------------------------------
 if st.session_state["user_ready_for_analysis"] or st.session_state["default_ready_for_analysis"]:
-    # if ds_user_option == "Upload your CSV file":
-    #     intrusion_df = drop_usr_selected_cols(user_cols_to_drop, raw_intrusion_df)
     if ds_user_option == "Upload your CSV file":
         intrusion_df = st.session_state["user_intrusion_df"]
     else:
@@ -206,7 +205,10 @@ if st.session_state["user_ready_for_analysis"] or st.session_state["default_read
 
     try:
         # Seperate features and target labels
-        X, y = split_features_labels(intrusion_df)
+        if ds_user_option == "Upload your CSV file":
+            X, y = split_features_labels_user(intrusion_df, st.session_state["user_target_column"])
+        else:
+            X, y = split_features_labels(intrusion_df)
 
         # Detect categorical columns that require One Hot Encoding
         cat_indices = cat_cols_to_encode(intrusion_df)
@@ -221,10 +223,11 @@ if st.session_state["user_ready_for_analysis"] or st.session_state["default_read
 
     except Exception as e:
         st.error(
-        "⚠️ There was an error processing the dataset. "
-        "Most likely, you have left a column that cannot be encoded (e.g., ID or mixed types)."
+        "⚠️ There was an error processing the dataset.\n"
+        "Most likely, you have left a column that cannot be encoded (e.g., ID or mixed types), "
+        "or you did not select the correct target column."
     )
-        st.info("Please remove any non-predictive or ID-like columns before continuing.")
+        st.info("Please remove any non-predictive or ID-like columns and select the target column before continuing.")
         st.stop()
 
     # Detect numerical columns that require standardization

@@ -21,7 +21,7 @@ def load_dataset(file):
 
 
 # -------------------------------
-# Drop ID Column
+# Drop ID Column (demo)
 # -------------------------------
 def drop_id_col(raw_intrusion_df):
     """
@@ -35,9 +35,9 @@ def drop_id_col(raw_intrusion_df):
     return raw_intrusion_df
 
 
-# -------------------------------
-# User Selected Columns to Drop
-# -------------------------------
+# --------------------------------
+# Drop Selected Columns (user)
+# --------------------------------
 def drop_usr_selected_cols(cols_to_drop, intrusion_df):
     """
     Drop any additional user-selected columns
@@ -47,15 +47,33 @@ def drop_usr_selected_cols(cols_to_drop, intrusion_df):
     return intrusion_df
 
 
-# -------------------------------
-# Split Features and Labels
-# -------------------------------
+# ------------------------------------
+# Split Features and Labels (demo)
+# ------------------------------------
 def split_features_labels(intrusion_df):
     """
     Separate dataset into features (X) and target labels (y).
     """
     X = intrusion_df.iloc[:,:-1].values
     y = intrusion_df.iloc[:, -1].values
+
+    return X, y
+
+
+# -------------------------------------
+# Split Features and Labels (user)
+# -------------------------------------
+def split_features_labels_user(intrusion_df, target_column_name):
+    """
+    Separate dataset into features (X) and target labels (y).
+    """
+    # target_index = intrusion_df.columns.get_loc(target_column_name)
+    # y = intrusion_df.iloc[:, target_index]
+    if target_column_name not in intrusion_df:
+        raise ValueError(f"Target column '{target_column_name}' not found in dataframe.")
+    
+    X = intrusion_df.drop(columns=[target_column_name])
+    y = intrusion_df[target_column_name]
 
     return X, y
 
@@ -94,9 +112,9 @@ def encode_features(X, cat_indices):
     return X_encoded, ct
 
 
-# -------------------------------
+# -------------------------------------------------------
 # Detect numeric columns that require standardization
-# -------------------------------
+# -------------------------------------------------------
 def detect_num_cols_to_scale(intrusion_df):
     """
     Identify numeric columns that need standardization based on range.
@@ -117,9 +135,9 @@ def detect_num_cols_to_scale(intrusion_df):
     return numeric_indices
 
 
-# -------------------------------
+# ---------------------------------
 # Standardize Numerical Features
-# -------------------------------
+# ---------------------------------
 def standardize_features(X_train, X_test, numeric_indices):
     """
     Standardize selected numerical columns in training and test sets.
@@ -131,9 +149,9 @@ def standardize_features(X_train, X_test, numeric_indices):
     return X_train, X_test, sc
 
 
-# -------------------------------
+# --------------------------------------------
 # Split Dataset into Training and Test Sets
-# -------------------------------
+# --------------------------------------------
 def split_training_testing_sets(X_encoded, y, test_size=0.2, random_state=1):
     """
     Split dataset into training and test sets.
