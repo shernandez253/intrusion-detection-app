@@ -185,19 +185,28 @@ if st.session_state["user_ready_for_analysis"] or st.session_state["default_read
     else:
         intrusion_df = st.session_state["default_intrusion_df"]
 
-    # Seperate features and target labels
-    X, y = split_features_labels(intrusion_df)
+    try:
+        # Seperate features and target labels
+        X, y = split_features_labels(intrusion_df)
 
-    # Detect categorical columns that require One Hot Encoding
-    cat_indices = cat_cols_to_encode(intrusion_df)
+        # Detect categorical columns that require One Hot Encoding
+        cat_indices = cat_cols_to_encode(intrusion_df)
 
-    # Encode categorical features
-    X_encoded, ct = encode_features(X, cat_indices)
+        # Encode categorical features
+        X_encoded, ct = encode_features(X, cat_indices)
 
-    # Split training set (80%) and test set (20%)
-    test_size = 0.2
-    random_state = 1
-    X_train, X_test, y_train, y_test = split_training_testing_sets(X_encoded, y, test_size, random_state)
+        # Split training set (80%) and test set (20%)
+        test_size = 0.2
+        random_state = 1
+        X_train, X_test, y_train, y_test = split_training_testing_sets(X_encoded, y, test_size, random_state)
+
+    except Exception as e:
+        st.error(
+        "⚠️ There was an error processing the dataset. "
+        "Most likely, you have left a column that cannot be encoded (e.g., ID or mixed types)."
+    )
+        st.info("Please remove any non-predictive or ID-like columns before continuing.")
+        st.stop()
 
     # Detect numerical columns that require standardization
     numeric_indices = detect_num_cols_to_scale(intrusion_df)
