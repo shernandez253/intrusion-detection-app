@@ -62,7 +62,7 @@ st.divider()
 # Dataset Selection (User Upload or Default)
 # -------------------------------
 ds_user_option = st.radio(
-    "Choose dataset to upload:", 
+    "Choose Dataset to Upload:", 
     ("Upload your CSV file", "Use default dataset")
 )
 
@@ -87,25 +87,29 @@ else:
 if raw_intrusion_df is None:
     st.stop() # Stop execution if no dataset is loaded
 
+st.write()
+st.divider()
+
 
 # -------------------------------
 # Raw Dataset Overview
 # -------------------------------
 st.write("Raw Dataset Preview:")
-st.dataframe(raw_intrusion_df.head())
-st.divider()
-
+# st.dataframe(raw_intrusion_df.head())
+with st.expander("Random Sample"):
+    st.write(raw_intrusion_df.sample(15))
+    
 
 # ----------------------------------------------
 # Drop ID-like Columns (Auto + Optional User)
 # ----------------------------------------------
-# Automatically remove columns that contain "id" in their name
-intrusion_df = drop_id_col(raw_intrusion_df) 
+# # Automatically remove columns that contain "id" in their name
+# intrusion_df = drop_id_col(raw_intrusion_df) 
 
 # Optional User-selected Drop Columns
 if ds_user_option == "Upload your CSV file":
-    st.header("Data Cleaning: Remove Non-Predictive Columns")
-
+    st.header("Data Cleaning")
+    
     # Let the user select the target column 
     target_column = st.selectbox(
         "Select the target column:",
@@ -115,15 +119,68 @@ if ds_user_option == "Upload your CSV file":
     # Let the user optionally select additional columns to drop, 
     # excluding the target column to prevent accidental removal
     user_cols_to_drop = st.multiselect(
-        "Select additional non-predictive columns to drop (e.g., timestamps, IDs, etc.):",
+        "Optional: Select additional non-predictive columns to drop (e.g., timestamps, IDs, etc.):",
         raw_intrusion_df.columns.difference([target_column])
     )
-
+    
     # Drop the user-selected columns from the dataset
     intrusion_df = drop_usr_selected_cols(user_cols_to_drop, raw_intrusion_df)
 
     st.write()
-    st.divider()
+
+else:
+    # Automatically remove columns that contain "id" in their name
+    intrusion_df = drop_id_col(raw_intrusion_df) 
+
+# Optional User-selected Drop Columns
+# if ds_user_option == "Upload your CSV file":
+#     with st.form("clean_data_form"):
+#         st.header("Data Cleaning")
+
+#         # Optional columns to drop
+#         user_cols_to_drop = st.multiselect(
+#             "Optional: Select additional non-predictive columns to drop:",
+#             raw_intrusion_df.columns
+#         )
+
+#         # Target column selection
+#         target_column = st.selectbox("Select the target column:", raw_intrusion_df.columns)
+
+#         sub_btn = st.form_submit_button("Process Dataset")
+
+#         if sub_btn:
+#             cleaned_df = drop_usr_selected_cols(user_cols_to_drop, raw_intrusion_df)
+#             st.session_state["intrusion_df"] = cleaned_df
+#             st.session_state["target_column"] = target_column
+#             st.success("✔ Dataset cleaned. Proceed below!")
+#         else:
+#             st.warning("⚠ Waiting for you to process the dataset...")
+#             # st.stop() 
+# else:
+#     intrusion_df = drop_id_col(raw_intrusion_df)
+# if ds_user_option == "Use default dataset":
+#     intrusion_df = drop_id_col(raw_intrusion_df)
+# else:
+#     with st.form("clean_data_form"):
+#         st.header("Data Cleaning")
+
+#         user_cols_to_drop = st.multiselect(
+#             "Optional: Select additional non-predictive columns to drop:",
+#             raw_intrusion_df.columns
+#         )
+
+#         submit_btn = st.form_submit_button("Process Dataset")
+
+#     if submit_btn:
+#         intrusion_df = drop_usr_selected_cols(user_cols_to_drop, raw_intrusion_df)
+#         st.success("✔ Dataset cleaned. Proceed below!")
+#     else:
+#         st.warning("⚠ Waiting for you to process the dataset...")
+#         st.stop() 
+
+     
+st.write()
+st.divider()
 
 
 # -------------------------------
@@ -168,14 +225,20 @@ st.header("Dataset Analysis")
 tab1, tab2 = st.tabs(["Correlation Heatmap", "Distribution"])
 
 with tab1:
-    tab1.write("Heatmap")
-    fig1 = plot_correlation_heatmap(intrusion_df)
-    st.pyplot(fig1)
+    try:
+        tab1.write("Heatmap")
+        fig1 = plot_correlation_heatmap(intrusion_df)
+        st.pyplot(fig1)
+    except:
+        st.info("Remove non-predictive columns to see heatmap.")
 
 with tab2:
     tab2.write("Distribution of Network Activity")
-    fig2 = display_dataset_distribution(y)
-    st.pyplot(fig2)
+    try:
+        fig2 = display_dataset_distribution(y)
+        st.pyplot(fig2)
+    except:
+        st.info("Ensure y value is defined.")
 
 
 st.divider()
@@ -257,9 +320,9 @@ st.divider()
 
 
 # -------------------------------
-# Analysis Summary
+# Actionable Summary for Users
 # -------------------------------
-st.header("Analysis Summary")
+st.header("Cybersecurity Analysis Briefing")
 
 # Dataset statistics
 num_records = len(intrusion_df)
@@ -288,4 +351,79 @@ else:
 st.info(
     "This application proactively identifies potential network intrusions "
     "and provides actionable insights to support cybersecurity decision-making."
+)
+
+num_records = len(intrusion_df)
+num_features = intrusion_df.shape[1]
+attack_count = sum(y)
+normal_count = len(y) - attack_count
+attack_ratio = attack_count / num_records
+
+st.subheader("Dataset Summary")
+st.write(f"📊 Total records: {num_records}")
+st.write(f"📊 Number of features: {num_features}")
+st.write(f"✅ Normal events: {normal_count}")
+st.write(f"⚠️ Potential attack events: {attack_count} ({attack_ratio:.2%} of dataset)")
+
+
+# -------------------------------
+# Model Performance
+# -------------------------------
+st.subheader("Model Performance Summary")
+st.write(f"🔹 Accuracy: {metrics_results[0]:.2%}")
+st.write(f"🔹 Precision: {metrics_results[1]:.2%}")
+st.write(f"🔹 Recall: {metrics_results[2]:.2%}")
+st.write(f"🔹 F1 Score: {metrics_results[3]:.2%}")
+
+
+# -------------------------------
+# Confusion Matrix Insights
+# -------------------------------
+st.subheader("Confusion Matrix Insights")
+
+# Assuming y_test and y_predict are defined
+from sklearn.metrics import confusion_matrix
+tn, fp, fn, tp = confusion_matrix(y_test, y_predict).ravel()
+
+st.write(f"✅ True Positives (attacks correctly detected): {tp}")
+st.write(f"❌ False Positives (normal events flagged as attacks): {fp}")
+st.write(f"⚠️ False Negatives (missed attacks): {fn}")
+st.write(f"✅ True Negatives (normal events correctly ignored): {tn}")
+
+
+# -------------------------------
+# Risk Assessment
+# -------------------------------
+st.subheader("Risk Assessment & Recommendations")
+
+if attack_ratio > 0.1:
+    st.warning(
+        "⚠️ High proportion of events flagged as potential attacks. "
+        "Immediate investigation is recommended."
+    )
+else:
+    st.success(
+        "✅ Most network activity appears normal. Continue monitoring for unusual activity."
+    )
+
+if fn > 0:
+    st.info(
+        f"⚠️ The model missed {fn} attack events (False Negatives). "
+        "Consider reviewing these cases manually or improving monitoring rules."
+    )
+
+if fp > 0:
+    st.info(
+        f"ℹ️ {fp} normal events were flagged as attacks (False Positives). "
+        "These can be used to refine alert thresholds and reduce noise."
+    )
+
+st.markdown(
+    """
+    ### Recommended Next Steps:
+    1. Investigate flagged events immediately, especially high-confidence attacks.
+    2. Review patterns in features that contributed to attacks (e.g., unusual IPs, timestamps).
+    3. Adjust monitoring and alerting rules based on False Positives and False Negatives.
+    4. Continuously feed new network logs to retrain and improve the model.
+    """
 )
