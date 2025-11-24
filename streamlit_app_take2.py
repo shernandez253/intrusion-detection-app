@@ -141,7 +141,7 @@ if "default_dataset_cleaned" not in st.session_state:
 if "default_ready_for_analysis" not in st.session_state:
     st.session_state["default_ready_for_analysis"] = False
 
-# 
+# User chooses which columns to remove and select the target
 if ds_user_option == "Upload your CSV file":
     st.header("Data Cleaning")
     
