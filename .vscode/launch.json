@@ -24,7 +24,7 @@
             "module": "streamlit",
             "args": [
                 "run",
-                "streamlit_app_take2.py"
+                "streamlit_app.py"
             ],
             "console": "integratedTerminal",
             "justMyCode": true
