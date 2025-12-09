@@ -22,7 +22,7 @@ from src.data_preprocessing import (
 )
 from src.dataset_analysis import display_dataset_distribution, plot_correlation_heatmap
 from src.model_evaluation import get_cross_validation_results, evaluate_model
-from src.model_training import train_and_evaluate_xgb_model, save_model_outputs
+from src.model_training import train_and_evaluate_xgb_model
 from src.xgboost_visualizations import (
     display_confusion_matrix, 
     display_bar_plot, 

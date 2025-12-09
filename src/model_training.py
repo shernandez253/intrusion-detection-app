@@ -40,20 +40,3 @@ def train_and_evaluate_xgb_model(X_train, y_train, X_test):
     y_predict = xgb_classifier.predict(X_test)
 
     return xgb_classifier, y_predict
-
-
-# -------------------------------
-# Save Trained Model and Scaler
-# -------------------------------
-def save_model_outputs(xgb_classifier, scaler, model_path, scaler_path):
-    """
-    Save the trained XGBoost classifier and the scaler for future use.
-
-    Parameters:
-    - xgb_classifier: trained XGBoost model
-    - scaler: fitted scaler object
-    - model_path: file path to save the model
-    - scaler_path: file path to save the scaler
-    """
-    joblib.dump(xgb_classifier, model_path)
-    joblib.dump(scaler, scaler_path)
